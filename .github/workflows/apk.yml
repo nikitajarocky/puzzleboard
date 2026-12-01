@@ -1,5 +1,7 @@
 name: Android APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +24,12 @@ jobs:
         with:
           name: PuzzleBoard-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk PuzzleBoard-debug.apk
+          gh release create "build-${{ github.run_number }}" PuzzleBoard-debug.apk \
+            --title "Puzzle Board build ${{ github.run_number }}" \
+            --notes "Debug-APK aus Commit ${{ github.sha }}" --latest
